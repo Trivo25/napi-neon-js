@@ -1,0 +1,15 @@
+{
+  "name": "napi-neon-js-demos",
+  "version": "0.1.0",
+  "scripts": {
+    "build:neon": "PYTHON=/usr/local/bin/python3 cargo build --manifest-path ../rust/neon-binding/Cargo.toml && mkdir -p native/neon && cp ../rust/target/debug/libneon_binding.dylib native/neon/index.node",
+    "build:napi": "PYTHON=/usr/local/bin/python3 cargo build --manifest-path ../rust/napi-ffi-binding/Cargo.toml && mkdir -p native/napi && cp ../rust/target/debug/libnapi_ffi_binding.dylib native/napi/index.node",
+    "build:wasm": "PYTHON=/usr/local/bin/python3 wasm-pack build ../rust/wasm-bindgen-binding --target nodejs --out-dir pkg",
+    "demo:neon": "node src/neon/index.js",
+    "demo:napi": "node src/napi/index.js",
+    "demo:wasm": "node src/wasm/index.js",
+    "build:all": "npm run build:neon && npm run build:napi && npm run build:wasm",
+    "demo:all": "npm run demo:neon && npm run demo:napi && npm run demo:wasm",
+    "clean": "rm -rf native/neon/* native/napi/* ../rust/target ../rust/wasm-bindgen-binding/pkg/*"
+  }
+}

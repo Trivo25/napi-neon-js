@@ -1,0 +1,14 @@
+[workspace]
+members = [
+    "shared",
+    "neon-binding",
+    "napi-ffi-binding",
+    "wasm-bindgen-binding",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+
+[workspace.dependencies]
+shared = { path = "shared" }

@@ -1,0 +1,14 @@
+[workspace]
+members = [
+    "rust/shared/Cargo.toml",
+    "rust/neon-binding/Cargo.toml",
+    "rust/napi-ffi-binding/Cargo.toml",
+    "rust/wasm-bindgen-binding/Cargo.toml",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+
+[workspace.dependencies]
+shared = { path = "rust/shared" }
