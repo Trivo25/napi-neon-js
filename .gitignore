@@ -1,0 +1,5 @@
+/target
+**/target
+js/node_modules
+js/pkg
+js/native/*/*.node
