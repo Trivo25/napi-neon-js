@@ -1,109 +1,68 @@
-use js_sys::Promise;
-use serde::{Deserialize, Serialize};
 use shared::{
-    bump_ages as shared_bump_ages, fibonacci as shared_fibonacci, greet as shared_greet,
-    sum_numbers as shared_sum_numbers, summarize_people as shared_summarize_people,
-    PeopleSummary as SharedPeopleSummary, Person as SharedPerson,
+    fibonacci as shared_fibonacci, greet as shared_greet, parallel_fibonacci_sequence,
+    parallel_sum_squares,
 };
 use wasm_bindgen::prelude::*;
-use wasm_bindgen_futures::future_to_promise;
+use js_sys::Array;
 
-// `#[derive(Serialize, Deserialize)]` works with `serde_wasm_bindgen` so the
-// values can cross the wasm boundary via structured cloning.
-#[derive(Serialize, Deserialize)]
-struct WasmPerson {
-    name: String,
-    age: u32,
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_namespace = console)]
+    fn log(s: &str);
 }
 
-/// Conversion glue so the shared crate continues to work with its own types.
-impl From<WasmPerson> for SharedPerson {
-    fn from(value: WasmPerson) -> Self {
-        SharedPerson {
-            name: value.name,
-            age: value.age,
-        }
-    }
+macro_rules! console_log {
+    ($($t:tt)*) => (log(&format_args!($($t)*).to_string()))
 }
 
-/// Converting the other way lets us hand results back to JS-ready structs.
-impl From<SharedPerson> for WasmPerson {
-    fn from(value: SharedPerson) -> Self {
-        WasmPerson {
-            name: value.name,
-            age: value.age,
-        }
-    }
-}
-
-#[derive(Serialize, Deserialize)]
-struct WasmPeopleSummary {
-    count: u32,
-    youngest: u32,
-    oldest: u32,
-    #[serde(rename = "averageAge")]
-    average_age: f64,
-}
-
-/// Mirror the summary struct so serialization stays consistent across backends.
-impl From<SharedPeopleSummary> for WasmPeopleSummary {
-    fn from(value: SharedPeopleSummary) -> Self {
-        WasmPeopleSummary {
-            count: value.count,
-            youngest: value.youngest,
-            oldest: value.oldest,
-            average_age: value.average_age,
-        }
-    }
-}
-
-/// `#[wasm_bindgen]` exposes the function to JS consumers of the wasm module.
 #[wasm_bindgen]
 pub fn greet(name: &str) -> String {
     shared_greet(name, "Wasm")
 }
 
-/// Export the synchronous fibonacci helper (no extra glue needed).
 #[wasm_bindgen]
 pub fn fibonacci(n: u32) -> u64 {
     shared_fibonacci(n)
 }
 
-/// `js_name` keeps the TS surface identical to napi/neon.
-#[wasm_bindgen(js_name = bumpAges)]
-pub fn bump_ages(people: JsValue, years: u32) -> Result<JsValue, JsValue> {
-    let wasm_people: Vec<WasmPerson> = serde_wasm_bindgen::from_value(people)
-        .map_err(|err| JsValue::from_str(&err.to_string()))?;
-    let shared_people: Vec<SharedPerson> =
-        wasm_people.into_iter().map(SharedPerson::from).collect();
-    let updated: Vec<WasmPerson> = shared_bump_ages(shared_people, years)
-        .into_iter()
-        .map(WasmPerson::from)
-        .collect();
-    serde_wasm_bindgen::to_value(&updated).map_err(|err| JsValue::from_str(&err.to_string()))
+#[wasm_bindgen]
+pub fn parallel_sum_squares(numbers: Vec<i32>) -> i64 {
+    console_log!("Running parallel_sum_squares with {} numbers", numbers.len());
+    parallel_sum_squares(numbers)
 }
 
-/// Same rename trick for the summary helper.
-#[wasm_bindgen(js_name = summarizePeople)]
-pub fn summarize_people(people: JsValue) -> Result<JsValue, JsValue> {
-    let wasm_people: Vec<WasmPerson> = serde_wasm_bindgen::from_value(people)
-        .map_err(|err| JsValue::from_str(&err.to_string()))?;
-    let shared_people: Vec<SharedPerson> =
-        wasm_people.into_iter().map(SharedPerson::from).collect();
-    let summary = shared_summarize_people(&shared_people);
-    let wasm_summary = WasmPeopleSummary::from(summary);
-    serde_wasm_bindgen::to_value(&wasm_summary).map_err(|err| JsValue::from_str(&err.to_string()))
+#[wasm_bindgen]
+pub fn parallel_fibonacci_sequence(count: u32) -> Array {
+    console_log!("Computing fibonacci sequence of length {}", count);
+    let sequence = parallel_fibonacci_sequence(count);
+
+    let js_array = Array::new();
+    for value in sequence {
+        js_array.push(&JsValue::from(value));
+    }
+    js_array
 }
 
-/// `js_name` keeps the TS surface identical to napi/neon.
-#[wasm_bindgen(js_name = sumNumbersAsync)]
-pub fn sum_numbers_async(numbers: JsValue) -> Result<Promise, JsValue> {
-    let values: Vec<u32> = serde_wasm_bindgen::from_value(numbers)
-        .map_err(|err| JsValue::from_str(&err.to_string()))?;
+#[wasm_bindgen]
+pub fn parallel_sum_squares_worker(numbers: Vec<i32>) -> js_sys::Promise {
+    use wasm_bindgen_futures::future_to_promise;
 
-    // `future_to_promise` wires a Rust future into the JS Promise API.
-    Ok(future_to_promise(async move {
-        let result = shared_sum_numbers(&values);
-        serde_wasm_bindgen::to_value(&result).map_err(|err| JsValue::from_str(&err.to_string()))
-    }))
+    future_to_promise(async move {
+        let result = parallel_sum_squares(numbers);
+        Ok(JsValue::from(result))
+    })
+}
+
+#[wasm_bindgen]
+pub fn parallel_fibonacci_sequence_worker(count: u32) -> js_sys::Promise {
+    use wasm_bindgen_futures::future_to_promise;
+
+    future_to_promise(async move {
+        let sequence = parallel_fibonacci_sequence(count);
+        let js_array = Array::new();
+        for value in sequence {
+            js_array.push(&JsValue::from(value));
+        }
+        Ok(JsValue::from(js_array))
+    })
 }
