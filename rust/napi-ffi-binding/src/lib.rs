@@ -1,8 +1,8 @@
-use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use shared::{
-    fibonacci as shared_fibonacci, greet as shared_greet, parallel_fibonacci_sequence,
-    parallel_sum_squares,
+    fibonacci as shared_fibonacci, greet as shared_greet,
+    parallel_fibonacci_sequence as shared_parallel_fibonacci_sequence,
+    parallel_sum_squares as shared_parallel_sum_squares,
 };
 
 #[napi]
@@ -17,10 +17,10 @@ pub fn fibonacci(n: u32) -> u64 {
 
 #[napi]
 pub fn parallel_sum_squares(numbers: Vec<i32>) -> i64 {
-    parallel_sum_squares(numbers)
+    shared_parallel_sum_squares(numbers)
 }
 
 #[napi]
 pub fn parallel_fibonacci_sequence(count: u32) -> Vec<u64> {
-    parallel_fibonacci_sequence(count)
+    shared_parallel_fibonacci_sequence(count)
 }
