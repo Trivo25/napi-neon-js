@@ -7,5 +7,5 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-neon = { version = "0.10", default-features = false, features = ["napi-1"] }
+neon = { version = "0.10", default-features = false, features = ["napi-4", "promise-api", "channel-api"] }
 shared = { path = "../shared" }

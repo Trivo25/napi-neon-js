@@ -1,9 +1,9 @@
 [workspace]
 members = [
-    "rust/shared/Cargo.toml",
-    "rust/neon-binding/Cargo.toml",
-    "rust/napi-ffi-binding/Cargo.toml",
-    "rust/wasm-bindgen-binding/Cargo.toml",
+    "rust/shared",
+    "rust/neon-binding",
+    "rust/napi-ffi-binding",
+    "rust/wasm-bindgen-binding",
 ]
 resolver = "2"
 
