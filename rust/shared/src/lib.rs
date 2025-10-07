@@ -15,6 +15,20 @@ pub struct PeopleSummary {
     pub average_age: f64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct Coordinates {
+    pub x: f64,
+    pub y: f64,
+}
+
+pub fn sample_coordinates() -> Coordinates {
+    Coordinates {
+        x: 12.34,
+        y: -56.78,
+    }
+}
+
 pub fn fibonacci(n: u32) -> u64 {
     match n {
         0 => 0,

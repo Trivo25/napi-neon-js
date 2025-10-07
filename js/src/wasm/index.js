@@ -7,26 +7,31 @@ const pkgPath = path.resolve(
 
 const wasmModule = require(pkgPath);
 
+function wrap(ptr, Class) {
+  const obj = Object.create(Class.prototype);
+  obj.__wbg_ptr = ptr;
+  return obj;
+}
+
+function unwrap(obj) {
+  const ptr = obj.__wbg_ptr;
+  if (ptr === undefined) {
+    throw new Error('unwrap: missing ptr');
+  }
+  return ptr;
+}
+
 async function main() {
   const greeting = wasmModule.greet('hello from wasm');
   console.log(greeting);
-  const fib = wasmModule.fibonacci(41);
-  console.log('fib: ', fib);
 
-  const samplePeople = [
-    { name: 'Ada Lovelace', age: 28 },
-    { name: 'Grace Hopper', age: 35 },
-    { name: 'Linus Torvalds', age: 30 },
-  ];
+  const coordinatesPtr = wasmModule.getCoordinatesPointer();
 
-  const summary = wasmModule.summarizePeople(samplePeople);
-  console.log('summary: ', summary);
-  const aged = wasmModule.bumpAges(samplePeople, 5);
-  console.log('aged: ', aged);
-
-  const numbers = [10, 20, 30, 40, 50];
-  const sum = await wasmModule.sumNumbersAsync(numbers);
-  console.log('sumNumbersAsync result: ', sum);
+  const coordinatesHandle = wrap(coordinatesPtr, wasmModule.Coordinates);
+  const coordinates = { x: coordinatesHandle.x, y: coordinatesHandle.y };
+  console.log('coordinates (wasm via pointer): ', coordinates);
+  /*   wasmModule.freeCoordinatesPointer(unwrap(coordinatesHandle));
+  coordinatesHandle.__wbg_ptr = 0; */
 }
 
 main().catch((err) => {
