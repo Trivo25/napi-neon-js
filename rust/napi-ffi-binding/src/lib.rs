@@ -3,7 +3,8 @@ use napi::{Env, JsNumber};
 use napi_derive::napi;
 use shared::{
     bump_ages as shared_bump_ages, fibonacci as shared_fibonacci, greet as shared_greet,
-    sum_numbers as shared_sum_numbers, summarize_people as shared_summarize_people,
+    sample_coordinates as shared_sample_coordinates, sum_numbers as shared_sum_numbers,
+    summarize_people as shared_summarize_people, Coordinates as SharedCoordinates,
     PeopleSummary as SharedPeopleSummary, Person as SharedPerson,
 };
 
@@ -61,6 +62,21 @@ impl From<SharedPeopleSummary> for PeopleSummary {
     }
 }
 
+#[napi(object)]
+pub struct Coordinates {
+    pub x: f64,
+    pub y: f64,
+}
+
+impl From<SharedCoordinates> for Coordinates {
+    fn from(value: SharedCoordinates) -> Self {
+        Coordinates {
+            x: value.x,
+            y: value.y,
+        }
+    }
+}
+
 /// `#[napi]` exposes the function as `exports.greet` in the generated addon.
 #[napi]
 pub fn greet(name: String) -> String {
@@ -88,6 +104,11 @@ pub fn bump_ages(people: Vec<Person>, years: u32) -> Vec<Person> {
 pub fn summarize_people(people: Vec<Person>) -> PeopleSummary {
     let shared_people: Vec<SharedPerson> = people.into_iter().map(SharedPerson::from).collect();
     shared_summarize_people(&shared_people).into()
+}
+
+#[napi(js_name = "getCoordinates")]
+pub fn get_coordinates() -> Coordinates {
+    shared_sample_coordinates().into()
 }
 
 /// This task struct carries inputs into libuv's background pool.

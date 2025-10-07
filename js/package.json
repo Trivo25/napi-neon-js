@@ -10,6 +10,7 @@
     "demo:wasm": "node src/wasm/index.js",
     "build:all": "npm run build:neon && npm run build:napi && npm run build:wasm",
     "demo:all": "npm run demo:neon && npm run demo:napi && npm run demo:wasm",
+    "demo:all-no-neon": "npm run demo:napi && npm run demo:wasm",
     "clean": "rm -rf native/neon/* native/napi/* ../rust/target ../rust/wasm-bindgen-binding/pkg/*"
   }
 }

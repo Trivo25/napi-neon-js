@@ -2,7 +2,8 @@ use js_sys::Promise;
 use serde::{Deserialize, Serialize};
 use shared::{
     bump_ages as shared_bump_ages, fibonacci as shared_fibonacci, greet as shared_greet,
-    sum_numbers as shared_sum_numbers, summarize_people as shared_summarize_people,
+    sample_coordinates as shared_sample_coordinates, sum_numbers as shared_sum_numbers,
+    summarize_people as shared_summarize_people, Coordinates as SharedCoordinates,
     PeopleSummary as SharedPeopleSummary, Person as SharedPerson,
 };
 use wasm_bindgen::prelude::*;
@@ -43,6 +44,23 @@ struct WasmPeopleSummary {
     oldest: u32,
     #[serde(rename = "averageAge")]
     average_age: f64,
+}
+
+#[wasm_bindgen]
+#[repr(transparent)]
+pub struct Coordinates(SharedCoordinates);
+
+#[wasm_bindgen]
+impl Coordinates {
+    #[wasm_bindgen(getter)]
+    pub fn x(&self) -> f64 {
+        self.0.x
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn y(&self) -> f64 {
+        self.0.y
+    }
 }
 
 /// Mirror the summary struct so serialization stays consistent across backends.
@@ -106,4 +124,21 @@ pub fn sum_numbers_async(numbers: JsValue) -> Result<Promise, JsValue> {
         let result = shared_sum_numbers(&values);
         serde_wasm_bindgen::to_value(&result).map_err(|err| JsValue::from_str(&err.to_string()))
     }))
+}
+
+#[wasm_bindgen(js_name = getCoordinatesPointer)]
+pub fn get_coordinates_pointer() -> u32 {
+    let coordinates = Coordinates(shared_sample_coordinates());
+    let boxed = Box::new(coordinates);
+    (Box::into_raw(boxed) as usize) as u32
+}
+
+#[wasm_bindgen(js_name = freeCoordinatesPointer)]
+pub unsafe fn free_coordinates_pointer(ptr: u32) {
+    if ptr == 0 {
+        return;
+    }
+
+    let raw_ptr = ptr as usize as *mut Coordinates;
+    drop(Box::from_raw(raw_ptr));
 }
